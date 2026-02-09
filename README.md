@@ -1,48 +1,102 @@
 # Longevity Practitioners Learning Platform
 
-This project is a learning management system built with React, TypeScript, and Vite. It is designed to deliver in-depth courses, with the initial implementation being the "Mastering Longevity: The 5-Hour Foundational Framework" course.
+A comprehensive learning management system delivering evidence-based longevity science courses to health practitioners. Built with React, TypeScript, Vite, Firebase, and Zustand.
+
+**Production URL:** [discover.longevity.direct](https://discover.longevity.direct/)
+
+## Overview
+
+The platform delivers the **"Longevity & Healthspan Curriculum Framework"** — a 10-module, 5-hour course targeting physicians, health coaches, nutritionists, and fitness professionals. Features include:
+
+- 📚 **Slide-based lessons** with structured content, images, and citations
+- 🎧 **Audio narration** with synchronized playback and auto-advance
+- 📝 **Quizzes** per lesson with conditional question logic
+- 📊 **Progress tracking** with resume-from-where-you-left-off
+- 🔐 **User authentication** via Firebase (email/password)
+- 📱 **Responsive design** with Framer Motion animations
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Frontend | React 18, TypeScript, Vite 5 |
+| Styling | Tailwind CSS |
+| State | Zustand (persisted) |
+| Auth | Firebase Authentication |
+| API | Firebase Cloud Functions (Express) |
+| Database | MongoDB |
+| Hosting | Firebase Hosting |
+| CI/CD | GitHub Actions |
+
+## Quick Start
+
+```bash
+# Install dependencies
+npm install
+cd functions && npm install && cd ..
+
+# Start development (Vite + Firebase emulators)
+npm run dev
+
+# Build for production
+npm run build
+```
+
+See the [Setup Guide](docs/setup-guide.md) for full installation instructions including Firebase project configuration and environment variables.
 
 ## Project Structure
 
-The application is structured to support multiple courses, with a clear separation between shared components and course-specific content and logic.
+```
+├── src/                    # React frontend
+│   ├── components/         # Reusable UI components
+│   ├── pages/              # Page-level components
+│   ├── course-data/        # Course content (JSON manifests)
+│   ├── store.ts            # Zustand state management
+│   └── firebase.ts         # Firebase SDK setup
+├── functions/              # Firebase Cloud Functions (Express API)
+├── public/                 # Static assets (audio, images, brand)
+├── CuriculumBreakdown.json # Master curriculum structure
+└── docs/                   # Documentation
+```
 
--   `src/components`: Contains all the reusable components that can be shared across different courses (e.g., `ModuleAccordion`, `LessonAccordion`, `Header`).
--   `src/pages`: Contains the main pages of the application.
-    -   `src/pages/Onboarding`: Contains the initial user assessment.
-    -   `src/pages/MasteringHealthspanFramework`: The main page for the "Mastering Longevity" course, which displays the curriculum.
-    -   `src/pages/LessonSlidePage.tsx`: The template for displaying individual lesson slides with audio and citations.
--   `src/course-data`: Contains the content for each course, separated by module and lesson.
--   `src/store.ts`: The Zustand store, which manages application state.
+## Documentation
 
-## Getting Started
+| Document | Description |
+|----------|-------------|
+| **[Architecture](docs/architecture.md)** | System architecture, data flow, component hierarchy, and auth flow diagrams |
+| **[Setup Guide](docs/setup-guide.md)** | Prerequisites, installation, environment variables, Firebase project setup |
+| **[API Reference](docs/api-reference.md)** | All REST endpoints, authentication, request/response formats, database collections |
+| **[Components](docs/components.md)** | Complete component catalog with props, usage, and relationships |
+| **[Course System](docs/course-system.md)** | How courses, modules, lessons, slides, audio, citations, and quizzes work |
+| **[Curriculum](docs/curriculum.md)** | Current curriculum structure and step-by-step guide for adding new content |
+| **[State Management](docs/state-management.md)** | Zustand store structure, quiz engine, progress tracking, persistence |
+| **[Firebase Integration](docs/firebase-integration.md)** | Authentication, Cloud Functions, Hosting, and emulator configuration |
+| **[Deployment](docs/deployment.md)** | CI/CD pipeline (GitHub Actions), Firebase Hosting, preview deployments |
+| **[Contributing](docs/contributing.md)** | Code style, development workflow, adding features, troubleshooting |
 
-To get started with the project, follow these steps:
+## Adding Course Content
 
-1.  **Install Dependencies:**
-    Navigate to the project directory and run the following command to install the required dependencies:
-    ```bash
-    npm install
-    ```
+The platform is designed for easy content expansion. To add a new lesson:
 
-2.  **Run the Development Server:**
-    Once the dependencies are installed, you can start the development server with this command:
-    ```bash
-    npm run dev
-    ```
-    This will start the application on a local server, typically at `http://localhost:3000`.
+1. Create a content directory under `src/course-data/<moduleSlug>/<lessonSlug>/`
+2. Add `index.json` (slide content + citations), `questions.ts` (quiz)
+3. Add audio files to `public/audio/...` and images to `public/images/...`
+4. Update `CuriculumBreakdown.json` and `src/course-manifest.ts`
 
-## Adding a New Course
+No code changes needed — the existing routes handle all lessons dynamically. See the [Curriculum guide](docs/curriculum.md#adding-a-new-lesson) for the full checklist.
 
-To add a new course, you would follow these steps:
+## Deployment
 
-1.  **Create a New Course Content Directory:**
-    Create a new directory for your course under `src/course-data` (e.g., `src/course-data/new-course-name`). Structure it with module and lesson subdirectories.
+Pushing to `master` triggers automatic deployment to Firebase Hosting via GitHub Actions. See [Deployment](docs/deployment.md) for details.
 
-2.  **Add Course Content:**
-    Populate the lesson directories with `slides.md`, `index.json`, `citations.json`, and audio files. Update the main `CuriculumBreakdown.json` with the new module and lesson structure.
+```bash
+# Manual deploy
+firebase deploy
 
-3.  **Create the Course Page:**
-    Create a main page component for your course (e.g., `NewCoursePage.tsx`) that will render the curriculum, likely by reusing the components from `MasteringHealthspanFrameworkPage`.
+# Preview deploy
+firebase hosting:channel:deploy my-preview
+```
 
-4.  **Add a Route:**
-    In `App.tsx`, add a new route for your course in the `<Routes>` section and add a link to it from the `DashboardPage`.
+## License
+
+Private — All rights reserved.
