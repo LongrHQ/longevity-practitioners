@@ -1,36 +1,25 @@
-/**
- * Import function triggers from their respective submodules:
- *
- * import {onCall} from "firebase-functions/v2/https";
- * import {onDocumentWritten} from "firebase-functions/v2/firestore";
- *
- * See a full list of supported triggers at https://firebase.google.com/docs/functions
- */
-
 import * as functions from "firebase-functions";
 import express from "express";
 import cors from "cors";
 
-// Import your existing route handlersnpm run build
-import progressHandler from "./api/progress/index";
-import progressUpdateHandler from "./api/progress/update";
-import resultsCreateHandler from "./api/results/create";
-import resultsGetHandler from "./api/results/get";
-import submissionsCreateHandler from "./api/submissions/create";
-import submissionsMeHandler from "./api/submissions/me";
-import usersMeHandler from "./api/users/me";
-import usersCreateHandler from "./api/users/create";
-import { authenticate } from './middleware/auth';
+// Route handlers
+import progressHandler from "./api/progress/index.js";
+import progressUpdateHandler from "./api/progress/update.js";
+import resultsCreateHandler from "./api/results/create.js";
+import resultsGetHandler from "./api/results/get.js";
+import submissionsCreateHandler from "./api/submissions/create.js";
+import submissionsMeHandler from "./api/submissions/me.js";
+import usersMeHandler from "./api/users/me.js";
+import usersCreateHandler from "./api/users/create.js";
+import { authenticate } from "./middleware/auth.js";
 
 const app = express();
 
-// Automatically allow cross-origin requests
+// Middleware
 app.use(cors({ origin: true }));
+app.use(express.json());
 
-// We no longer need the adapter function
-// const adaptRequest = (handler: any) => (req: express.Request, res: express.Response) => {
-//     return handler(req, res);
-// }
+// --- Routes ---
 
 // Progress
 app.get("/progress", authenticate, progressHandler);
@@ -47,7 +36,6 @@ app.get("/submissions/me", authenticate, submissionsMeHandler);
 // Users
 app.post("/users/create", usersCreateHandler);
 app.get("/users/me", authenticate, usersMeHandler);
-
 
 // Expose Express API as a single Cloud Function
 export const api = functions.https.onRequest(app);
